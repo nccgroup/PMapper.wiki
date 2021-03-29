@@ -1,8 +1,8 @@
-_Note: If you have a question that doesn't show up below, please don't hesitate to drop a [https://github.com/nccgroup/PMapper/issues/new/choose](new issue)._ 
+**Note:** If you have a question that doesn't show up below, please don't hesitate to drop us a [new issue](https://github.com/nccgroup/PMapper/issues/new/choose) .
 
 ## Why does the `graph create` process take so long?
 
-When you create a graph for an account, it may take a long time to process IAM or Lambda. The amount of time scales with the number of resources (IAM Users/Roles, Lambda functions, CloudFormation templates) in the account. 
+When you create a graph for an account, it may take a long time to process IAM or Lambda. The amount of time scales with the number of resources (IAM Users/Roles, Lambda functions, CloudFormation templates) in the account. You can reduce some of the time it takes to create a graph by excluding regions or even some services during the creation process, but please be aware that this can reduce PMapper's ability to identify risks.
 
 ## Where does PMapper store its data?
 
