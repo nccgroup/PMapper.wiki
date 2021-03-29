@@ -1,0 +1,1 @@
+The `principalmapper` module exposes several different classes and functions and can be used for your own purposes. This page details the different submodules, classes, and functions to enable you to use Principal Mapper as a library.
