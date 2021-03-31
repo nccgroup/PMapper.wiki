@@ -28,8 +28,81 @@ PMapper supports a series of "preset" queries. These presets do more extensive a
 
 ### `privesc`
 
+This preset prints a list of which principals in an account are either admins or can escalate privileges by accessing an admin. Note that passing the `--skip-admin` flag will work here to skip printing which principals are admins and only shows the privilege escalation vectors. 
+
+```
+# print all privilege escalation risks
+$ pmapper --account 000000000000 query -s 'preset privesc *'
+
+# check a specific user for privilege escalation
+$ pmapper --account 000000000000 query 'preset privesc user/not-an-admin'
+```
+
+This can also be used via `argquery`
+
+```
+# print all privilege escalation risks
+$ pmapper --account 000000000000 argquery -s --preset privesc --principal '*'
+
+# check a specific user for privilege escalation
+$ pmapper --account 000000000000 argquery --preset privesc --principal user/not-an-admin
+```
+
 ### `connected`
+
+This preset lists which principals can access each other. For example:
+
+```
+# list who user A can access
+$ pmapper --account 000000000000 query 'preset connected user/A *'
+
+# list who can access user A
+$ pmapper --account 000000000000 query 'preset connected * user/A'
+
+# list if user A can access user B
+$ pmapper --account 000000000000 query 'preset connected user/A user/B'
+
+# list all connections
+$ pmapper --account 000000000000 query 'preset connected * *'
+```
+
+With `argquery`, the source/destination is specified using the `--principal` and `--resource` parameters:
+
+```
+# list who can access user A
+$ pmapper --account 000000000000 argquery --preset connected --principal '*' --resource 'user/A'
+```
 
 ### `clusters`
 
+This preset query clusters IAM Users/Roles by looking at their tags, and reports when principals in one cluster can access principals in another cluster. If you cordon off users from resources via conditions working off of `aws:PrincipalTag/*`, this helps verify that isolation.
+
+```
+# identify clusters based on a given tag key "type"
+$ pmapper --account 000000000000 query 'preset clusters type'
+```
+
+And again with `argquery`:
+
+```
+# identify clusters with the tag key "department"
+$ pmapper --account 000000000000 argquery --preset clusters --resource 'department'
+```
+
 ### `endgame`
+
+Another person theorized and implemented an attack known as "Endgame", where an attacker abuses resource policies to open up resources to global read/write access from any other AWS account (S3 buckets/objects, SQS queues, KMS keys, etc.). The endgame preset query identifies which users open up resources for global access. It also accepts the `-s|--skip-admin` flag to exclude admin users/roles from being included in the reporting.
+
+This preset takes one argument, the services to check for resources, which are the services that PMapper caches resource policies for (KMS, SNS, SQS, S3). This can also be set to an asterisk (`*`) to include all of them.
+
+```
+# check for principals that can do an endgame attack against S3 (including admins)
+$ pmapper --account 000000000000 query 'preset endgame s3'
+```
+
+And again with `argquery`:
+
+```
+# check for principals that can do an endgame attack against all services supported by PMapper
+$ pmapper --account 000000000000 argquery --preset endgame --resource '*'
+```
