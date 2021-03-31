@@ -1,6 +1,6 @@
 Welcome to the Principal Mapper wiki! 
 
-To get started with using PMapper (installation, usage), please see the [Getting Started Page](https://github.com/nccgroup/PMapper/wiki/Getting-Started).
+To get started with using PMapper (installation, usage), please see the [Getting Started Page](https://github.com/nccgroup/PMapper/wiki/Getting-Started). The underlying theory for using PMapper is described in [Core Concepts](https://github.com/nccgroup/PMapper/wiki/Core-Concepts).
 
 If you have a question during the course of using PMapper, please check out the [FAQ Page](https://github.com/nccgroup/PMapper/wiki/Frequently-Asked-Questions) to see if there's an answer already there.
 
