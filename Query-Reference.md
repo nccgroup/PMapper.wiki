@@ -22,3 +22,14 @@ One example looks like:
 
 This looks at all principals in the account, seeing who can call `s3:GetObject` for the resource `*` (all objects), when the caller's request comes from a given IP address.
 
+## Preset Queries
+
+PMapper supports a series of "preset" queries. These presets do more extensive analysis beyond authorization checks. They can be invoked via `query` or `argquery`, and take special parameters.
+
+### `privesc`
+
+### `connected`
+
+### `clusters`
+
+### `endgame`
