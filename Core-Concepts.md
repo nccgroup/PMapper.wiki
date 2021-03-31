@@ -1,4 +1,4 @@
-Principal Mapper creates a model of the different IAM Users/Roles (Principals) in an AWS account. This model is a [directed graph](https://en.wikipedia.org/wiki/Directed_graph) where different Principals are represented as vertices/nodes (we say Nodes) and the different pivots where one Principal can access and authenticate as another Principal are represented as Edges.
+Principal Mapper creates a model of the different IAM Users/Roles (principals) in an AWS account. This model is a [directed graph](https://en.wikipedia.org/wiki/Directed_graph) where different principals are represented as vertices/nodes (we say Nodes) and the different pivots where one principal can access and authenticate as another principal are represented as Edges.
 
 ## Graphs
 
@@ -10,7 +10,7 @@ A Node represents a single IAM User or Role in an AWS account, and is stored as 
 
 ### Admins
 
-Nodes can be marked as an "admin". PMapper considers an IAM User/Role to be an "admin" if its own effective permissions grant it access to every action and every resource. This is the access granted by the `AdministratorAccess` managed policy. PMapper also checks for instances where Principals can self-assign policies (such as with the `IAMFullAccess` managed policy), which catches IAM Users/Roles that can grant themselves administrative permissions if they don't have them already.
+Nodes can be marked as an "admin". PMapper considers an IAM User/Role to be an "admin" if its own effective permissions grant it access to every action and every resource. This is the access granted by the `AdministratorAccess` managed policy. PMapper also checks for instances where principals can self-assign policies (such as with the `IAMFullAccess` managed policy), which catches IAM Users/Roles that can grant themselves administrative permissions if they don't have them already.
 
 ## Edges
 
