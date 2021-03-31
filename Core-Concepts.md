@@ -8,6 +8,10 @@ A Graph is a collection of Nodes and Edges, stored as a `Graph` object. We creat
 
 A Node represents a single IAM User or Role in an AWS account, and is stored as a `Node` object. We store information on that user's inline and attached IAM Policies, existence of access keys, existence of password, permission boundary, MFA status, tags, IDs, ARN, and more. When you run a query, it finds the corresponding Node(s) and runs authorization checks while accounting for all the above information.
 
+### Admins
+
+Nodes can be marked as an "admin". PMapper considers an IAM User/Role to be an "admin" if its own effective permissions grant it access to every action and every resource. This is the access granted by the `AdministratorAccess` managed policy. PMapper also checks for instances where Principals can self-assign policies (such as with the `IAMFullAccess` managed policy), which catches IAM Users/Roles that can grant themselves administrative permissions if they don't have them already.
+
 ## Edges
 
 An Edge represents a way for a Node to authenticate as another Node. These are stored as `Edge` objects. For example, an IAM User can authenticate as an IAM Role if that role is attached to an EC2 instance profile and that instance profile is attached to a launched EC2 instance. This depends on factors such as whether or not that IAM User is authorized to run EC2 instances, if they can pass the role, and if the role is configured to allow `ec2.amazonaws.com` to assume it. 
@@ -20,7 +24,7 @@ IAM Groups are stored as `Group` objects, and Nodes have references to Groups to
 
 ## Policies
 
-IAM Policies are stored as `Policy` objects which include a policy name and an ARN. The ARN can be either the ARN of the managed policy that the `Policy` object represents, or the ARN that the `Policy` is supposed to be directly attached to (inline policies or resource policies).
+IAM Policies are stored as `Policy` objects which include a policy name and an ARN. The ARN can be either the ARN of the managed policy that the `Policy` object represents, or the ARN that the `Policy` is supposed to be directly attached to (inline policies or resource policies). Note that PMapper only stores policies it sees that are attached to resources or principals, it does not store all managed policies in the account.
 
 ## Organization Trees
 
