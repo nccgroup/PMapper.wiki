@@ -90,3 +90,25 @@ For manual construction, see `principalmapper.gathering.get_organizations_data` 
 
 ## `principalmapper.graphing`
 
+The `graphing` submodule contains several files for generating Graph objects (including contained Node/Edge/Group/Policy objects) by interacting with the AWS API. The important submodules are:
+
+### `graph_actions`
+
+`graph_actions` contains functions for generating and accessing Graph objects, and gets used by the `graph` subcommand of the PMapper CLI. In particular:
+
+* `create_new_graph(session: botocore.session.Session, service_list: List[str], region_allow_list: Optional[List[str]] = None, region_deny_list: Optional[List[str]] = None, scps: Optional[List[List[dict]]] = None)`: this takes a botocore session (see `principalmapper.util.botocore_tools` for getting one) and a list of services (see `checker_map` from `principalmapper.graphing.edge_identification`) to call the AWS API and compile the data needed to produce a Graph.
+* `create_graph_from_disk(location: str)`: this wraps around the Graph classmethod `create_graph_from_local_disk` and creates a Graph from on-disk data.
+
+### `<service>_edges`
+
+The various submodules with the suffix `_edges` produce Edge objects. They contain a class that is a child of `EdgeChecker` which expects a `return_edges` method implementation. Some of this requires pulling data from additional services (CloudFormation, Lambda), thus the `EdgeChecker` constructor requires a botocore session as well. 
+
+These submodules also have functions named `generate_edges_locally`, which create Edge objects based on input data rather requiring calls to the AWS API. This enables you to create Edges (and Graphs) based on infrastructure-as-code rather than calling the AWS API for an already-implemented system. One of the future goals of this tool is to be incorporated earlier in the development/operations process and catch risks before they make it to real infrastructure.
+
+## `principalmapper.querying`
+
+## `principalmapper.analysis`
+
+## `principalmapper.visualizing`
+
+## `principalmapper.util`
