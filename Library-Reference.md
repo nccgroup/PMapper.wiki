@@ -107,6 +107,45 @@ These submodules also have functions named `generate_edges_locally`, which creat
 
 ## `principalmapper.querying`
 
+To run queries programmatically, you should use the `query_interface` submodule. It contains functions both for testing if a single principal can make a given API call as well as if the principal can pivot to other principals to make an API call. 
+
+### `principalmapper.querying.query_interface.local_check_authorization_full`
+
+This function does full policy evaluation for a single principal, no pivot checks. The arguments are:
+
+* `principal: Node` - The Node representing the IAM User/Role being tested for authorization
+* `action_to_check: str` - The action being tested for (such as `s3:CreateBucket` or `ec2:RunInstances`)
+* `resource_to_check: str` - The resource being tested for. For wildcards (`*`) you have to specify that asterisk in a string.
+* `condition_keys_to_check: dict` - The different condition context keys and their values to apply during authorization. Note that a bunch of these get automatically inferred (current time, principal account, principal arn, principal tags) when calling this function. See the `_infer_condition_keys` function for details.
+* `resource_policy: Optional[dict] = None` - When specified, includes the given resource policy (serialized and passed as a dictionary) as part of the authorization check. Note that if this is not `None`, you **have** to specify the `resource_owner` parameter, this function will not make that inference.
+* `resource_owner: Optional[str] = None` - When specified, marks which account (by ID) owns the resource to which a resource policy is applied. This must be specified if `resource_policy` is specified.
+* `service_control_policy_groups: Optional[List[List[Policy]]] = None` - This parameter includes SCPs in the authorization check. Note the format is a list of a list. The overarching list is the groups of SCPs that apply as you traverse from a root OU to the account's OU with the account's SCP at the tail end. The inner lists are the collection of SCPs at each level of the traversal. There is a function called `produce_scp_list` in the `query_orgs` submodule that produces the correct value to pass as this argument, it needs the Graph and OrganizationTree objects to work.
+* `session_policy: Optional[dict] = None` - This parameter sets a session policy for the authorization check, serialized as a dictionary.
+
+The function returns a `bool` indicating that the request would be authorized or not. It also works for inter-account access checks where resource policies allow it.
+
+This function has a few sibling functions with similar signatures:
+
+* `local_check_authorization`: only checks the caller's IAM policies + permission boundary, but does not support session policies/SCPs and cross-account testing.
+* `local_check_authorization_handling_mfa`: calls `local_check_authorization_full` to start. If that returns False, it applies condition keys for MFA to see if having MFA allows the request and calls `local_check_authorization_full` again. This returns a `(bool, bool)` tuple, the first says whether or not the principal was authorized and the second says if MFA is required.
+
+### `principalmapper.querying.query_interface.search_authorization_full`
+
+This function is similar to `local_check_authorization_full` in signature, but it takes an additional parameter in the first spot. That additional parameter is the Graph object for the account. It also returns a different response value, a QueryResult object. This response expresses how an IAM User/Role could pivot to other principals to make an API request if they aren't authorized to do it to begin with.
+
+QueryResult objects (`query_result` submodule) are constructed with:
+
+```python
+def __init__(self, allowed: bool, edge_list: Union[List[Edge], Node], node: Node):
+```
+
+The `allowed` field says whether or not the principal was authorized or able to pivot to get to an authorized principal. The `edge_list` field is either:
+
+* A list of Edge objects, representing the path a principal would have to traverse to make an authorized request
+* A Node object. If it's a Node object, that means the Node was an admin that could not directly make the request, but by nature of being an admin could just assign themselves permission and make the request
+
+The `node` field represents the caller the authorization check was working from.
+
 ## `principalmapper.analysis`
 
 ## `principalmapper.visualizing`
@@ -130,7 +169,7 @@ The `arns` submodule contains functions to get the different components of an AR
 
 This submodule has two functions:
 
-* `get_session(profile_arg: Optional[str])`: This function returns a botocore `Session` object and attempts to invoke `sts:GetCallerIdentity` to validate, which raises an error if it cannot. If you specify a value for `profile_arg`, it creates a session from that profile`. Otherwise, it'll go through environment variables/instance metadata/etc. as implemented by `botocore.session.get_session()`.
+* `get_session(profile_arg: Optional[str])`: This function returns a botocore `Session` object and attempts to invoke `sts:GetCallerIdentity` to validate, which raises an error if it cannot. If you specify a value for `profile_arg`, it creates a session from that profile. Otherwise, it'll go through environment variables/instance metadata/etc. as implemented by `botocore.session.get_session()`.
 * `get_regions_to_search(session: botocore.session.Session, service_name: str, region_allow_list: Optional[List[str]] = None, region_deny_list: Optional[List[str]])`: Given a botocore `Session` object, the name of a service, and either an allow-list or deny-list (but **not** both), this function returns a list of regions that this service supports (union allow-list or minus deny-list).
 
 ### `principalmapper.util.storage`
