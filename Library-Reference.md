@@ -112,3 +112,27 @@ These submodules also have functions named `generate_edges_locally`, which creat
 ## `principalmapper.visualizing`
 
 ## `principalmapper.util`
+
+The `util` submodule contains extra code used in other submodules, which may also be useful for your code using PMapper.
+
+### `principalmapper.util.arns`
+
+The `arns` submodule contains functions to get the different components of an ARN, which all take a single `str` argument and return a `str`. The functions are:
+
+* `get_partition`
+* `get_service`
+* `get_region`
+* `get_account_id`
+* `get_resource`: This is the trailing part of the ARN. Some services separate with colons for different types of resources, some separate with forward slashes. Either way, this returns all of it.
+* `validate_arn`: This actually returns `bool` to indicate if the passed `str` looks like an ARN.
+
+### `principalmapper.util.botocore_tools`
+
+This submodule has two functions:
+
+* `get_session(profile_arg: Optional[str])`: This function returns a botocore `Session` object and attempts to invoke `sts:GetCallerIdentity` to validate, which raises an error if it cannot. If you specify a value for `profile_arg`, it creates a session from that profile`. Otherwise, it'll go through environment variables/instance metadata/etc. as implemented by `botocore.session.get_session()`.
+* `get_regions_to_search(session: botocore.session.Session, service_name: str, region_allow_list: Optional[List[str]] = None, region_deny_list: Optional[List[str]])`: Given a botocore `Session` object, the name of a service, and either an allow-list or deny-list (but **not** both), this function returns a list of regions that this service supports (union allow-list or minus deny-list).
+
+### `principalmapper.util.storage`
+
+The `storage` submodule has one valuable function called `get_storage_root`. It provides the default location that PMapper stores Graph/Organization data on-disk. The returned value varies depending on the operating system that Python reports (via `sys.platform`) but can also be overridden by setting the `PMAPPER_STORAGE` environment variable.
