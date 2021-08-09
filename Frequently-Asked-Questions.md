@@ -15,7 +15,7 @@ The CLI uses a per-OS root storage directory determined using `principalmapper/u
 
 ## How do I do cross-account authorization checks?
 
-The command line interface of PMapper, as of v1.1.3, does not offer a way to do cross-account checks. However, there are underlying library functions that support it. Once you've loaded the various `Graph` objects, and any applicable SCPs (if applicable), you can use the following functions:
+The command line interface of PMapper, as of v1.1.3, does not offer a way to do cross-account checks. However, there are underlying library functions that support it. Once you've loaded the various `Graph` objects, and any applicable SCPs, you can use the following functions:
 
 * `principalmapper.graphing.cross_account_edges.get_edges_between_graphs`
 * `principalmapper.querying.query_interface.search_authorization_across_accounts`
