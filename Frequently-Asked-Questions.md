@@ -12,3 +12,10 @@ The CLI uses a per-OS root storage directory determined using `principalmapper/u
 * Otherwise, if `sys.platform` returns `win32` or `cygwin`, then `%APPDATA%\principalmapper` is the root storage location.
 * Otherwise, if `sys.platform` returns `linux`, `freebsd`, or `openbsd*`, then it follows XDG conventions and checks for the `$XDG_DATA_HOME` environment variable. If that is not set, it defaults to `~/.local/share/principalmapper`.
 * Otherwise, if `sys.platform` returns `darwin` (MacOS), then PMapper uses `~/Library/Application Support/com.nccgroup.principalmapper` as the storage root.
+
+## How do I do cross-account authorization checks?
+
+The command line interface of PMapper, as of v1.1.3, does not offer a way to do cross-account checks. However, there are underlying library functions that support it. Once you've loaded the various `Graph` objects, and any applicable SCPs (if applicable), you can use the following functions:
+
+* `principalmapper.graphing.cross_account_edges.get_edges_between_graphs`
+* `principalmapper.querying.query_interface.search_authorization_across_accounts`
