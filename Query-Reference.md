@@ -106,3 +106,23 @@ And again with `argquery`:
 # check for principals that can do an endgame attack against all services supported by PMapper
 $ pmapper --account 000000000000 argquery --preset endgame --resource '*'
 ```
+
+### `serviceaccess`
+
+IAM Roles have trust policies that control who can assume the role. The `serviceaccess` preset query runs through all the IAM Roles in the account and lists out services that can assume roles in the account, along with the roles they can assume.
+
+```
+# check which services can assume which roles
+$ pmapper --account 000000000000 query 'preset serviceaccess'
+$ pmapper --account 000000000000 argquery --preset serviceaccess
+```
+
+### `wrongadmin`
+
+Users and Roles may be classified as "admin" in PMapper based on if they can call all actions or resources, or grant themselves that permission directly (i.e. without pivoting to other principals). The `wrongadmin` preset query looks at all admin principals, then checks their managed/inline policies. If the admin **does not** have the `AdministratorAccess` or an equivalent inline policy attached, this tool reports the principal and why they are marked as an admin.
+
+```
+# check for potentially unwanted admins
+$ pmapper --account 000000000000 query 'preset wrongadmin'
+$ pmapper --account 000000000000 argquery --preset wrongadmin
+```
